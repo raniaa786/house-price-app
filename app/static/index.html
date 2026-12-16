@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Housing estimator</title>
+<h1>California housing estimator</h1>
+<p>Educational estimate in USD, not a property valuation.</p>
+<form id="form"></form>
+<p id="result" role="status"></p>
+<script>
+  // Default values = a district in Berkeley, CA
+  const defaults = {med_inc:8.3, house_age:41,
+    ave_rooms:6.9, ave_bedrms:1, population:322,
+    ave_occup:2.5, latitude:37.88, longitude:-122.23};
+  const form = document.querySelector('#form');
+  const result = document.querySelector('#result');
+
+  // Build one input box per feature
+  for (const [name, value] of Object.entries(defaults)) {
+    const label = document.createElement('label');
+    label.textContent = name + ' ';
+    const input = document.createElement('input');
+    input.name = name; input.type = 'number';
+    input.step = 'any'; input.required = true;
+    input.value = value;
+    label.append(input);
+    form.append(label, document.createElement('br'));
+  }
+
+  const button = document.createElement('button');
+  button.textContent = 'Estimate Value';
+  form.append(button);
+
+  // When the form is submitted, send the numbers to /predict as JSON
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); button.disabled = true;
+    try {
+      const data = Object.fromEntries([...new FormData(form)]
+        .map(([k, v]) => [k, Number(v)]));
+      const res = await fetch('/predict', {method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(data)});
+      const body = await res.json();
+      result.textContent = res.ok ? '$' + body.estimated_price
+                                  : 'Request rejected: ' + res.status;
+    } catch (err) { result.textContent = 'Service unavailable'; }
+    finally { button.disabled = false; }
+  });
+</script>
+</html>
