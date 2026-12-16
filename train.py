@@ -1,12 +1,28 @@
 import joblib
-from sklearn.datasets import fetch_california_housing
+import numpy as np
+import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_absolute_error
 
-data = fetch_california_housing()
-Xtr, Xte, ytr, yte = train_test_split(
-    data.data, data.target, test_size=0.2, random_state=42)
+# Same 1990 California census data, from a GitHub-hosted CSV copy
+URL = "https://raw.githubusercontent.com/ageron/handson-ml2/master/datasets/housing/housing.csv"
+df = pd.read_csv(URL).dropna()
+
+# Rebuild the same 8 features (in the same order) that the API expects
+X = np.column_stack([
+    df["median_income"],                        # med_inc
+    df["housing_median_age"],                   # house_age
+    df["total_rooms"] / df["households"],       # ave_rooms
+    df["total_bedrooms"] / df["households"],    # ave_bedrms
+    df["population"],                           # population
+    df["population"] / df["households"],        # ave_occup
+    df["latitude"],                             # latitude
+    df["longitude"],                            # longitude
+])
+y = df["median_house_value"] / 100000           # same units as before ($100k)
+
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=42)
 
 model = RandomForestRegressor(n_estimators=50,
     max_depth=12, random_state=42, n_jobs=1)
