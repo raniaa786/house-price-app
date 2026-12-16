@@ -1,7 +1,7 @@
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestRegressor
+from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_absolute_error
 
@@ -24,8 +24,8 @@ y = df["median_house_value"] / 100000           # same units as before ($100k)
 
 Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=42)
 
-model = RandomForestRegressor(n_estimators=50,
-    max_depth=12, random_state=42, n_jobs=1)
+model = GradientBoostingRegressor(n_estimators=100,
+    max_depth=3, learning_rate=0.1, random_state=42)
 model.fit(Xtr, ytr)
 
 print("R2:", model.score(Xte, yte))
